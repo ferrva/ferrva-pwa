@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1A3A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ferrva PT">
+<meta name="description" content="Partes de trabajo · Ferrva Herrajes SL">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+
+<title>Ferrva – Partes de Trabajo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --azul:#1A3A5C;--azul-m:#2E6DA4;--azul-cl:#D6E4F0;
+  --verde:#2E7D32;--verde-cl:#E8F5E9;
+  --naranja:#E65100;--naranja-cl:#FFF8E1;
+  --rojo:#C62828;--rojo-cl:#FFEBEE;
+  --gris:#F5F5F5;--gris-b:#E0E0E0;
+  --texto:#1a1a1a;--texto-s:#555;--texto-m:#888;
+  --borde:#ddd;--radio:8px;--pad:16px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;font-size:15px;color:var(--texto);background:#f0f4f8;display:flex;flex-direction:column}
+
+/* ── LAYOUT ── */
+.nav{background:var(--azul);color:#fff;padding:env(safe-area-inset-top,0) 0 0;flex-shrink:0;z-index:100}
+.nav-inner{padding:10px var(--pad);display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:34px;height:34px;background:var(--azul-m);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+.nav h1{font-size:15px;font-weight:600;line-height:1.2}
+.nav small{font-size:11px;opacity:.65;display:block}
+.nav-btns{display:flex;gap:6px}
+.btn-nav{background:rgba(255,255,255,.15);border:none;color:#fff;padding:7px 11px;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500}
+.btn-nav:active{background:rgba(255,255,255,.3)}
+
+/* OFFLINE BANNER */
+#offline-banner{display:none;background:#E65100;color:#fff;text-align:center;padding:6px;font-size:12px}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--borde);overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 14px;text-align:center;font-size:12px;font-weight:500;color:var(--texto-s);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{color:var(--azul-m);border-bottom-color:var(--azul-m)}
+
+/* SCROLL AREA */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(80px + env(safe-area-inset-bottom,0))}
+.page{max-width:500px;margin:0 auto;padding:0}
+
+/* SECTIONS */
+.section{background:#fff;margin:10px var(--pad);border-radius:12px;overflow:hidden;border:1px solid var(--borde)}
+.section-hdr{background:var(--azul);color:#fff;padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.section-hdr .hdr-right{margin-left:auto;font-size:11px;opacity:.75;font-weight:400}
+.section-body{padding:14px}
+
+/* FORM */
+.field{margin-bottom:11px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:12px;font-weight:500;color:var(--texto-s);margin-bottom:3px}
+input,select,textarea{width:100%;border:1px solid var(--borde);border-radius:var(--radio);padding:9px 12px;font-size:15px;color:var(--texto);background:#fff;-webkit-appearance:none;font-family:inherit;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul-m);box-shadow:0 0 0 3px rgba(46,109,164,.15)}
+textarea{resize:vertical;min-height:68px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* RADIO GROUP */
+.radio-group{display:flex;gap:7px;flex-wrap:wrap}
+.radio-btn{flex:1;min-width:70px;border:1px solid var(--borde);border-radius:7px;padding:8px 6px;text-align:center;font-size:13px;cursor:pointer;color:var(--texto-s);user-select:none}
+.radio-btn.sel{background:var(--azul-cl);border-color:var(--azul-m);color:var(--azul);font-weight:600}
+.radio-btn.sel.verde{background:var(--verde-cl);border-color:var(--verde);color:var(--verde)}
+.radio-btn.sel.naranja{background:var(--naranja-cl);border-color:var(--naranja);color:var(--naranja)}
+
+/* DEVICE CARDS */
+.dev-card{background:var(--gris);border:1px solid var(--gris-b);border-radius:9px;padding:12px;margin-bottom:8px}
+.dev-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--azul-m);color:#fff;border-radius:50%;font-size:11px;font-weight:700;margin-bottom:8px}
+.btn-add{width:100%;border:1.5px dashed var(--azul-m);background:none;color:var(--azul-m);padding:10px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500}
+.btn-add:active{background:var(--azul-cl)}
+
+/* MANO DE OBRA */
+.mo-row{display:grid;grid-template-columns:1fr 70px 80px;gap:8px;align-items:center;padding:10px 12px;border-radius:7px;margin-bottom:6px}
+.mo-row.contrato{background:var(--verde-cl);border:1px solid #C8E6C9}
+.mo-row.extra{background:var(--naranja-cl);border:1px solid #FFCC80}
+.mo-label{font-size:13px;font-weight:500}
+.mo-sub{font-size:11px;opacity:.7;margin-top:1px}
+.mo-total{font-weight:600;text-align:right;font-size:13px}
+
+/* TABLA COSTES */
+.cost-hdr{display:grid;gap:5px;font-size:11px;font-weight:600;color:var(--texto-s);padding:6px 8px;background:var(--gris);border-bottom:1px solid var(--gris-b)}
+.cost-row{display:grid;gap:5px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--gris-b)}
+.cost-row:last-child{border-bottom:none}
+.cost-row.alt{background:#FAFAFA}
+.cost-row.extra-bg{background:var(--naranja-cl)}
+.cost-col-4{grid-template-columns:1fr 44px 64px 60px}
+
+/* RESUMEN */
+.res-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gris-b);font-size:13px}
+.res-row:last-child{border-bottom:none}
+.res-total{display:flex;justify-content:space-between;padding:11px 14px;background:var(--azul);color:#fff;border-radius:9px;margin-top:10px;font-weight:700;font-size:16px}
+
+/* FIRMA */
+.firma-wrap{border:1.5px solid var(--borde);border-radius:9px;overflow:hidden;background:#fff;touch-action:none}
+.firma-canvas{display:block;width:100%;cursor:crosshair}
+.firma-toolbar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--gris);border-top:1px solid var(--borde)}
+.firma-label{font-size:11px;color:var(--texto-m);font-style:italic}
+.firma-info{font-size:12px;color:#555;padding:8px 10px;background:var(--azul-cl);font-style:italic;border-bottom:1px solid #B0CCE0}
+
+/* HISTORIAL */
+.albaran-item{padding:13px 14px;border-bottom:1px solid var(--gris-b);cursor:pointer;user-select:none}
+.albaran-item:last-child{border-bottom:none}
+.albaran-item:active{background:var(--gris)}
+.albaran-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.albaran-cliente{font-weight:600;font-size:14px}
+.albaran-ref{font-size:12px;color:var(--texto-m);margin-top:2px}
+.albaran-importe{font-size:14px;font-weight:700;color:var(--azul-m);white-space:nowrap}
+.albaran-chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.chip-verde{background:var(--verde-cl);color:var(--verde)}
+.chip-naranja{background:var(--naranja-cl);color:var(--naranja)}
+.chip-gris{background:var(--gris-b);color:var(--texto-s)}
+
+/* BOTONES */
+.btn-primary{display:block;width:100%;background:var(--azul-m);color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;margin-top:8px}
+.btn-primary:active{background:var(--azul);transform:scale(.99)}
+.btn-secondary{display:block;width:100%;background:#fff;color:var(--azul-m);border:1.5px solid var(--azul-m);padding:12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;text-align:center;text-decoration:none;margin-top:8px}
+.btn-secondary:active{background:var(--azul-cl)}
+.btn-danger{background:#fff;color:var(--rojo);border:1px solid #FFCDD2;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:500}
+.btn-sm{padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid var(--borde);background:#fff;color:var(--texto-s);font-weight:500}
+
+/* BOTTOM BAR */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borde);padding:10px var(--pad);padding-bottom:calc(10px + env(safe-area-inset-bottom,0));display:flex;gap:8px;z-index:50}
+.bottom-bar .btn-primary{margin:0;flex:1;padding:12px}
+.bottom-bar .btn-sm{flex:0 0 auto;padding:12px 14px;font-size:13px;border-color:var(--azul-m);color:var(--azul-m)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:18px 18px 0 0;width:100%;max-height:88vh;overflow-y:auto;padding:20px var(--pad);padding-bottom:calc(24px + env(safe-area-inset-bottom,0))}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal h3{font-size:17px;font-weight:700}
+.modal-close{border:none;background:var(--gris);width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--texto-s);display:flex;align-items:center;justify-content:center}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:300;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;font-weight:500}
+.toast.show{opacity:1}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:var(--texto-m)}
+.empty-ico{font-size:48px;margin-bottom:14px}
+
+/* MISC */
+.note{font-size:11px;color:var(--texto-m);font-style:italic;margin-top:5px}
+.status{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.status-op{background:var(--verde-cl);color:var(--verde)}
+.status-lim{background:var(--naranja-cl);color:var(--naranja)}
+.status-pen{background:var(--rojo-cl);color:var(--rojo)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-logo">F</div>
+      <div><h1>Ferrva Herrajes SL</h1><small>Partes de trabajo</small></div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-nav" onclick="showTab('historial')">📋</button>
+      <button class="btn-nav" onclick="nuevoAlbaran()">+ Nuevo</button>
+    </div>
+  </div>
+  <div id="offline-banner">Sin conexión · trabajando en modo local</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" id="t-cliente"       onclick="showTab('cliente')">1 · Cliente</button>
+  <button class="tab"        id="t-intervencion"  onclick="showTab('intervencion')">2 · Intervención</button>
+  <button class="tab"        id="t-dispositivos"  onclick="showTab('dispositivos')">3 · Equipos</button>
+  <button class="tab"        id="t-costes"        onclick="showTab('costes')">4 · Costes</button>
+  <button class="tab"        id="t-firma"         onclick="showTab('firma')">5 · Firmas</button>
+  <button class="tab"        id="t-historial"     onclick="showTab('historial')">Historial</button>
+</div>
+
+<!-- SCROLL CONTAINER -->
+<div class="scroll">
+<div class="page">
+
+<!-- ═══ 1. CLIENTE ═══ -->
+<div id="tab-cliente">
+  <div class="section">
+    <div class="section-hdr">👤 Datos del cliente</div>
+    <div class="section-body">
+      <div class="field"><label>Nombre / Razón social *</label><input id="cli-nombre" type="text" placeholder="Empresa o nombre del cliente" autocomplete="organization"></div>
+      <div class="row2">
+        <div class="field"><label>NIF / CIF</label><input id="cli-nif" type="text" placeholder="B12345678"></div>
+        <div class="field"><label>Teléfono</label><input id="cli-tel" type="tel" placeholder="600 000 000" autocomplete="tel"></div>
+      </div>
+      <div class="field"><label>Email del cliente *</label><input id="cli-email" type="email" placeholder="cliente@empresa.com" autocomplete="email"></div>
+      <div class="field"><label>Dirección</label><input id="cli-dir" type="text" placeholder="Calle y número" autocomplete="street-address"></div>
+      <div class="row2">
+        <div class="field"><label>Municipio</label><input id="cli-mun" type="text" placeholder="Santiago de Compostela"></div>
+        <div class="field"><label>CP</label><input id="cli-cp" type="text" placeholder="15700" inputmode="numeric"></div>
+      </div>
+      <div class="field">
+        <label>Contrato de mantenimiento</label>
+        <div class="radio-group">
+          <div class="radio-btn sel verde" id="rb-ct-no"  onclick="setR('contrato','no')">Sin contrato</div>
+          <div class="radio-btn"           id="rb-ct-si"  onclick="setR('contrato','si')">Con contrato</div>
+        </div>
+      </div>
+      <div class="field" id="f-ncontrato" style="display:none">
+        <label>Nº contrato</label>
+        <input id="cli-ncontrato" type="text" placeholder="CM-2024-001">
+      </div>
+    </div>
+  </div>
+  <div style="padding:0 var(--pad)">
+    <button class="btn-primary" onclick="showTab('intervencion')">Siguiente → Intervención</button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- ═══ 2. INTERVENCIÓN ═══ -->
+<div id="tab-intervencion" style="display:none">
+  <div class="section">
+    <div class="section-hdr">🔧 Datos de la intervención</div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field"><label>Fecha *</label><input id="int-fecha" type="date"></div>
+        <div class="field"><label>Nº Albarán</label><input id="int-num" type="text"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Hora inicio</label><input id="int-hi" type="time"></div>
+        <div class="field"><label>Hora fin</label><input id="int-hf" type="time"></div>
+        <div class="field"><label>Técnico</label><input id="int-tec" type="text" placeholder="Nombre"></div>
+      </div>
+      <div class="field">
+        <label>Tipo de intervención</label>
+        <div class="radio-group">
+          <div class="radio-btn sel" id="rb-tp-preventivo" onclick="setR('tipo','preventivo')">Preventivo</div>
+          <div class="radio-btn"    id="rb-tp-correctivo"  onclick="setR('tipo','correctivo')">Correctivo</div>
+          <div class="radio-btn"    id="rb-tp-urgente"     onclick="setR('tipo','urgente')">Urgente</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Desplazamiento</label>
+        <div class="radio-group">
+          <div class="radio-btn sel verde" id="rb-dp-santiago" onclick="setR('desplazamiento','santiago')">Santiago (sin cargo)</div>
+          <div class="radio-btn"           id="rb-dp-fuera"    onclick="setR('desplazamiento','fuera')">Fuera de Santiago</div>
+        </div>
+      </div>
+      <div id="f-km" style="display:none" class="field">
+        <label>Kilómetros (un sentido · Google Maps)</label>
+        <input id="int-km" type="number" min="0" step="1" placeholder="0" inputmode="numeric" oninput="calc()">
+        <p class="note">Tarifa: 1,50 € × km. Solo trayecto de ida.</p>
+      </div>
+    </div>
+  </div>
+  <div style="padding:0 var(--pad)">
+    <button class="btn-primary" onclick="showTab('dispositivos')">Siguiente → Equipos</button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- ═══ 3. DISPOSITIVOS ═══ -->
+<div id="tab-dispositivos" style="display:none">
+  <div class="section">
+    <div class="section-hdr">🔐 Dispositivos intervenidos</div>
+    <div class="section-body">
+      <div id="devs-list"></div>
+      <button class="btn-add" onclick="addDev()">+ Añadir dispositivo</button>
+    </div>
+  </div>
+  <div style="padding:0 var(--pad)">
+    <button class="btn-primary" onclick="showTab('costes')">Siguiente → Costes</button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- ═══ 4. COSTES ═══ -->
+<div id="tab-costes" style="display:none">
+
+  <div class="section">
+    <div class="section-hdr">⏱ Mano de obra</div>
+    <div class="section-body">
+      <div class="mo-row contrato">
+        <div><div class="mo-label">Horas de contrato</div><div class="mo-sub">Incluidas · sin cargo</div></div>
+        <input type="number" id="mo-hc" min="0" max="3" step="0.5" value="0" style="padding:7px 8px;font-size:14px;text-align:center" oninput="calc()">
+        <div class="mo-total" style="color:var(--verde)">0,00 €</div>
+      </div>
+      <div class="mo-row extra">
+        <div><div class="mo-label">Horas adicionales</div><div class="mo-sub">50,00 €/h · facturables</div></div>
+        <input type="number" id="mo-he" min="0" step="0.5" value="0" style="padding:7px 8px;font-size:14px;text-align:center" oninput="calc()">
+        <div class="mo-total" id="mo-te" style="color:var(--naranja)">0,00 €</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">📦 Materiales y repuestos <span class="hdr-right">No incluidos en contrato</span></div>
+    <div style="padding:0">
+      <div class="cost-hdr cost-col-4"><span>Descripción</span><span style="text-align:center">Cant.</span><span style="text-align:right">P.Unit.</span><span style="text-align:right">Total</span></div>
+      <div id="mats-list"></div>
+    </div>
+    <div style="padding:10px 14px"><button class="btn-add" onclick="addMat()">+ Añadir material</button></div>
+  </div>
+
+  <div class="section" style="border-color:#FFCC80">
+    <div class="section-hdr" style="background:#E65100">⚠️ Costes no contemplados <span class="hdr-right">Acordar con el cliente antes de ejecutar</span></div>
+    <div style="padding:0">
+      <div class="cost-hdr cost-col-4"><span>Concepto adicional</span><span style="text-align:center">Cant.</span><span style="text-align:right">P.Unit.</span><span style="text-align:right">Total</span></div>
+      <div id="extras-list"></div>
+    </div>
+    <div style="padding:10px 14px"><button class="btn-add" style="border-color:var(--naranja);color:var(--naranja)" onclick="addExtra()">+ Añadir coste no contemplado</button></div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">✅ Estado final del equipo</div>
+    <div class="section-body">
+      <div class="field">
+        <div class="radio-group">
+          <div class="radio-btn sel verde" id="rb-es-operativo" onclick="setR('estado','operativo')">✓ Operativo</div>
+          <div class="radio-btn"           id="rb-es-limitado"  onclick="setR('estado','limitado')">⚠ Limitado</div>
+          <div class="radio-btn"           id="rb-es-pendiente" onclick="setR('estado','pendiente')">⏳ Pendiente</div>
+        </div>
+      </div>
+      <div class="field"><label>Próxima visita recomendada</label><input id="es-proxima" type="text" placeholder="Ej: Revisión en 6 meses"></div>
+      <div class="field"><label>Observaciones del técnico</label><textarea id="obs" rows="3" placeholder="Anotaciones, recomendaciones..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">💶 Resumen económico</div>
+    <div class="section-body">
+      <div class="res-row"><span>Mano de obra adicional</span><span id="r-mo">0,00 €</span></div>
+      <div class="res-row"><span>Materiales</span><span id="r-mat">0,00 €</span></div>
+      <div class="res-row"><span>Desplazamiento</span><span id="r-desp">0,00 €</span></div>
+      <div class="res-row" style="color:var(--naranja)"><span>Costes adicionales</span><span id="r-extra">0,00 €</span></div>
+      <div class="res-row"><span>Base imponible</span><strong id="r-base">0,00 €</strong></div>
+      <div class="res-row"><span>IVA 21%</span><span id="r-iva">0,00 €</span></div>
+      <div class="res-total"><span>Total a facturar</span><span id="r-total">0,00 €</span></div>
+      <p class="note" style="margin-top:8px">Este albarán no tiene validez como factura.</p>
+    </div>
+  </div>
+
+  <div style="padding:0 var(--pad)">
+    <button class="btn-primary" onclick="showTab('firma')">Siguiente → Firmas</button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- ═══ 5. FIRMAS ═══ -->
+<div id="tab-firma" style="display:none">
+  <div class="section">
+    <div class="section-hdr">✍️ Firma del técnico</div>
+    <div class="section-body">
+      <div class="firma-wrap">
+        <canvas id="cv-tec" class="firma-canvas" height="120"></canvas>
+      </div>
+      <div class="firma-toolbar">
+        <button class="btn-sm" onclick="clearCv('tec')">Borrar</button>
+        <span class="firma-label">Firma del técnico de Ferrva</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">✍️ Conformidad del cliente</div>
+    <div class="section-body">
+      <p class="firma-info">El cliente confirma haber revisado y aceptado los trabajos realizados.</p>
+      <div class="firma-wrap" style="margin-top:8px">
+        <canvas id="cv-cli" class="firma-canvas" height="120"></canvas>
+      </div>
+      <div class="firma-toolbar">
+        <button class="btn-sm" onclick="clearCv('cli')">Borrar</button>
+        <span class="firma-label">Firma y conformidad del cliente</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 var(--pad)">
+    <button class="btn-primary" id="btn-guardar" onclick="guardarYPDF()">💾 Guardar y generar PDF</button>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+<!-- ═══ HISTORIAL ═══ -->
+<div id="tab-historial" style="display:none">
+  <div class="section">
+    <div class="section-hdr">📋 Albaranes guardados</div>
+    <div id="historial-list">
+      <div class="empty"><div class="empty-ico">📄</div><p>No hay albaranes guardados.</p><p style="font-size:13px;margin-top:6px">Crea un nuevo parte de trabajo</p></div>
+    </div>
+  </div>
+  <div style="height:12px"></div>
+</div>
+
+</div><!-- /page -->
+</div><!-- /scroll -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modal-title">—</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════ SCRIPT ═══════════════════════ -->
+<script>
+'use strict';
+const { jsPDF } = window.jspdf;
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const S = {
+  contrato:'no', tipo:'preventivo', desplazamiento:'santiago', estado:'operativo',
+  devs:[], mats:[], extras:[], firmaT:null, firmaC:null
+};
+let historial = [];
+let currentTab = 'cliente';
+
+// ── STORAGE (localStorage con JSON) ───────────────────────────────────────
+const LS_KEY = 'ferrva_historial';
+function saveH(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(historial)); }catch(e){} }
+function loadH(){ try{ const d=localStorage.getItem(LS_KEY); if(d) historial=JSON.parse(d); }catch(e){ historial=[]; } }
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('int-fecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('int-num').value = 'PT-' + Date.now().toString().slice(-6);
+  loadH();
+  addDev(); addMat();
+  initCv('tec'); initCv('cli');
+  calc();
+
+  // Offline detection
+  function updateOnline(){
+    document.getElementById('offline-banner').style.display = navigator.onLine ? 'none' : 'block';
+  }
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+  updateOnline();
+
+  // Install prompt
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+});
+
+// ── SERVICE WORKER ──────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+function showTab(t){
+  ['cliente','intervencion','dispositivos','costes','firma','historial'].forEach(x=>{
+    document.getElementById('tab-'+x).style.display = x===t ? 'block' : 'none';
+    document.getElementById('t-'+x).classList.toggle('active', x===t);
+  });
+  currentTab = t;
+  if(t==='historial') renderH();
+  if(t==='firma') setTimeout(resizeCvs, 80);
+  document.querySelector('.scroll').scrollTop = 0;
+}
+
+// ── RADIO HELPERS ──────────────────────────────────────────────────────────
+const RADIOS = {
+  contrato: { prefix:'rb-ct-', vals:['no','si'], after: v=>{
+    document.getElementById('f-ncontrato').style.display = v==='si'?'block':'none';
+    document.getElementById('rb-ct-no').classList.toggle('verde', v==='no');
+    document.getElementById('rb-ct-si').classList.toggle('verde', v==='si');
+  }},
+  tipo: { prefix:'rb-tp-', vals:['preventivo','correctivo','urgente'] },
+  desplazamiento: { prefix:'rb-dp-', vals:['santiago','fuera'], after: v=>{
+    document.getElementById('f-km').style.display = v==='fuera'?'block':'none';
+    document.getElementById('rb-dp-santiago').classList.toggle('verde', v==='santiago');
+    calc();
+  }},
+  estado: { prefix:'rb-es-', vals:['operativo','limitado','pendiente'], after: v=>{
+    document.getElementById('rb-es-operativo').classList.toggle('verde', v==='operativo');
+    document.getElementById('rb-es-limitado').classList.toggle('naranja', v==='limitado');
+    document.getElementById('rb-es-pendiente').classList.toggle('naranja', v==='pendiente');
+  }}
+};
+function setR(key, val){
+  S[key] = val;
+  const cfg = RADIOS[key];
+  cfg.vals.forEach(v=>{
+    const el=document.getElementById(cfg.prefix+v);
+    el.classList.toggle('sel', v===val);
+    el.classList.remove('verde','naranja');
+  });
+  if(cfg.after) cfg.after(val);
+}
+
+// ── DEVICES ────────────────────────────────────────────────────────────────
+function renderDevs(){
+  const c=document.getElementById('devs-list'); c.innerHTML='';
+  S.devs.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='dev-card';
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="dev-num">${i+1}</span>
+        <button class="btn-danger" onclick="rmDev(${i})">Eliminar</button>
+      </div>
+      <div class="field"><label>Descripción del trabajo *</label>
+        <textarea rows="2" placeholder="Ej: Revisión y ajuste cerradura electrónica" oninput="S.devs[${i}].desc=this.value">${d.desc||''}</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Nº Serie / ID</label><input type="text" value="${d.serie||''}" placeholder="SN-XXXXXXX" oninput="S.devs[${i}].serie=this.value"></div>
+        <div class="field"><label>Marca / Modelo</label><input type="text" value="${d.modelo||''}" placeholder="SALTO XS4" oninput="S.devs[${i}].modelo=this.value"></div>
+      </div>
+      <div class="field"><label>Ubicación</label><input type="text" value="${d.ubicacion||''}" placeholder="Ej: Entrada principal" oninput="S.devs[${i}].ubicacion=this.value"></div>`;
+    c.appendChild(div);
+  });
+}
+function addDev(){ S.devs.push({desc:'',serie:'',modelo:'',ubicacion:''}); renderDevs(); }
+function rmDev(i){ S.devs.splice(i,1); renderDevs(); }
+
+// ── MATERIALES ─────────────────────────────────────────────────────────────
+function renderMats(){
+  const c=document.getElementById('mats-list'); c.innerHTML='';
+  S.mats.forEach((m,i)=>{
+    const row=document.createElement('div');
+    row.className='cost-row cost-col-4'+(i%2?' alt':'');
+    row.innerHTML=`
+      <input type="text" value="${m.desc||''}" placeholder="Material..." style="font-size:13px;padding:5px 7px" oninput="S.mats[${i}].desc=this.value">
+      <input type="number" value="${m.qty||1}" min="0" step="1" style="font-size:13px;padding:5px 4px;text-align:center" oninput="S.mats[${i}].qty=+this.value;calc()">
+      <input type="number" value="${m.price||''}" min="0" step="0.01" placeholder="0,00" style="font-size:13px;padding:5px 4px;text-align:right" oninput="S.mats[${i}].price=+this.value;calc()">
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">
+        <span style="font-size:12px;font-weight:600">${fmt((m.qty||0)*(m.price||0))}</span>
+        <button onclick="rmMat(${i})" style="background:none;border:none;color:var(--rojo);font-size:18px;cursor:pointer;padding:0 2px;line-height:1">×</button>
+      </div>`;
+    c.appendChild(row);
+  });
+}
+function addMat(){ S.mats.push({desc:'',qty:1,price:0}); renderMats(); }
+function rmMat(i){ S.mats.splice(i,1); renderMats(); calc(); }
+
+// ── EXTRAS ─────────────────────────────────────────────────────────────────
+function renderExtras(){
+  const c=document.getElementById('extras-list'); c.innerHTML='';
+  S.extras.forEach((e,i)=>{
+    const row=document.createElement('div');
+    row.className='cost-row cost-col-4 extra-bg';
+    row.innerHTML=`
+      <input type="text" value="${e.desc||''}" placeholder="Concepto..." style="font-size:13px;padding:5px 7px;background:transparent" oninput="S.extras[${i}].desc=this.value">
+      <input type="number" value="${e.qty||1}" min="0" step="1" style="font-size:13px;padding:5px 4px;text-align:center;background:transparent" oninput="S.extras[${i}].qty=+this.value;calc()">
+      <input type="number" value="${e.price||''}" min="0" step="0.01" placeholder="0,00" style="font-size:13px;padding:5px 4px;text-align:right;background:transparent" oninput="S.extras[${i}].price=+this.value;calc()">
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">
+        <span style="font-size:12px;font-weight:600">${fmt((e.qty||0)*(e.price||0))}</span>
+        <button onclick="rmExtra(${i})" style="background:none;border:none;color:var(--rojo);font-size:18px;cursor:pointer;padding:0 2px;line-height:1">×</button>
+      </div>`;
+    c.appendChild(row);
+  });
+}
+function addExtra(){ S.extras.push({desc:'',qty:1,price:0}); renderExtras(); }
+function rmExtra(i){ S.extras.splice(i,1); renderExtras(); calc(); }
+
+// ── CÁLCULOS ───────────────────────────────────────────────────────────────
+function fmt(n){ return (Math.round((n||0)*100)/100).toFixed(2).replace('.',',')+' €'; }
+function calc(){
+  const hE = parseFloat(document.getElementById('mo-he').value)||0;
+  const moE = hE * 50;
+  document.getElementById('mo-te').textContent = fmt(moE);
+  const matT = S.mats.reduce((s,m)=>s+(m.qty||0)*(m.price||0), 0);
+  const extT = S.extras.reduce((s,e)=>s+(e.qty||0)*(e.price||0), 0);
+  const km   = S.desplazamiento==='fuera' ? (parseFloat(document.getElementById('int-km').value)||0) : 0;
+  const desp = km * 1.5;
+  const base = moE + matT + desp + extT;
+  const iva  = base * 0.21;
+  document.getElementById('r-mo').textContent   = fmt(moE);
+  document.getElementById('r-mat').textContent  = fmt(matT);
+  document.getElementById('r-desp').textContent = fmt(desp);
+  document.getElementById('r-extra').textContent= fmt(extT);
+  document.getElementById('r-base').textContent = fmt(base);
+  document.getElementById('r-iva').textContent  = fmt(iva);
+  document.getElementById('r-total').textContent= fmt(base+iva);
+  renderMats(); renderExtras();
+}
+
+// ── CANVAS FIRMA ───────────────────────────────────────────────────────────
+function initCv(who){
+  const cv=document.getElementById('cv-'+who), ctx=cv.getContext('2d');
+  let drawing=false, lx=0, ly=0;
+  function resize(){ cv.width=cv.offsetWidth||300; cv.height=120; }
+  resize();
+  function getP(e){ const r=cv.getBoundingClientRect(); if(e.touches) return {x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top}; return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  cv.addEventListener('mousedown',  e=>{drawing=true;const p=getP(e);lx=p.x;ly=p.y;});
+  cv.addEventListener('touchstart', e=>{e.preventDefault();drawing=true;const p=getP(e);lx=p.x;ly=p.y;},{passive:false});
+  function draw(e){ if(!drawing) return; e.preventDefault(); const p=getP(e); ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#111';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.stroke();lx=p.x;ly=p.y; }
+  cv.addEventListener('mousemove', draw);
+  cv.addEventListener('touchmove', draw,{passive:false});
+  const end=()=>{ drawing=false; saveCv(who); };
+  cv.addEventListener('mouseup', end); cv.addEventListener('touchend', end);
+}
+function saveCv(who){ S['firma'+(who==='tec'?'T':'C')] = document.getElementById('cv-'+who).toDataURL(); }
+function clearCv(who){ const cv=document.getElementById('cv-'+who); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); S['firma'+(who==='tec'?'T':'C')]=null; }
+function resizeCvs(){ ['tec','cli'].forEach(w=>{ const cv=document.getElementById('cv-'+w); cv.width=cv.offsetWidth||300; }); }
+
+// ── RECOPILAR DATOS ────────────────────────────────────────────────────────
+function getData(){
+  const hC = parseFloat(document.getElementById('mo-hc').value)||0;
+  const hE = parseFloat(document.getElementById('mo-he').value)||0;
+  const km = S.desplazamiento==='fuera' ? (parseFloat(document.getElementById('int-km').value)||0) : 0;
+  const matT = S.mats.filter(m=>m.desc).reduce((s,m)=>s+(m.qty||0)*(m.price||0), 0);
+  const extT = S.extras.filter(e=>e.desc).reduce((s,e)=>s+(e.qty||0)*(e.price||0), 0);
+  const moE=hE*50, desp=km*1.5, base=moE+matT+desp+extT;
+  return {
+    id: Date.now(),
+    num:   document.getElementById('int-num').value || 'PT-'+Date.now().toString().slice(-6),
+    fecha: document.getElementById('int-fecha').value,
+    tecnico: document.getElementById('int-tec').value,
+    cliente:{
+      nombre: document.getElementById('cli-nombre').value,
+      nif:    document.getElementById('cli-nif').value,
+      email:  document.getElementById('cli-email').value,
+      tel:    document.getElementById('cli-tel').value,
+      dir:    document.getElementById('cli-dir').value,
+      mun:    document.getElementById('cli-mun').value,
+      contrato: S.contrato,
+      ncontrato: document.getElementById('cli-ncontrato').value
+    },
+    intervencion:{ tipo:S.tipo, hi:document.getElementById('int-hi').value, hf:document.getElementById('int-hf').value, desplazamiento:S.desplazamiento, km },
+    devs: S.devs.filter(d=>d.desc),
+    mats: S.mats.filter(m=>m.desc),
+    extras: S.extras.filter(e=>e.desc),
+    hC, hE, estado:S.estado,
+    proxima: document.getElementById('es-proxima').value,
+    obs: document.getElementById('obs').value,
+    firmaT: S.firmaT, firmaC: S.firmaC,
+    costes:{ moE, matT, desp, extT, base, iva:base*0.21, total:base*1.21 }
+  };
+}
+
+// ── GUARDAR Y PDF ──────────────────────────────────────────────────────────
+function guardarYPDF(){
+  const d = getData();
+  if(!d.cliente.nombre){ toast('⚠️ Introduce el nombre del cliente'); showTab('cliente'); return; }
+  if(!d.cliente.email){ toast('⚠️ Email obligatorio para enviar el PDF'); showTab('cliente'); return; }
+  historial.unshift(d);
+  saveH();
+  toast('✅ Guardado');
+  makePDF(d, url=>{
+    openModal('Albarán listo · '+d.num, `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:52px;margin-bottom:10px">✅</div>
+        <p style="font-weight:700;font-size:16px;margin-bottom:4px">${d.cliente.nombre}</p>
+        <p style="color:var(--texto-s);font-size:13px;margin-bottom:6px">${d.num} · ${d.fecha}</p>
+        <p style="font-size:15px;margin-bottom:20px">Total: <strong style="color:var(--azul-m)">${fmt(d.costes.total)}</strong></p>
+        <a href="${url}" download="${d.num}.pdf" class="btn-primary" style="text-decoration:none">⬇️ Descargar PDF</a>
+        <button class="btn-secondary" onclick="sendEmail('${d.cliente.email}','${d.num}')">📧 Abrir email al cliente</button>
+        <button class="btn-secondary" onclick="sendWA('${d.cliente.tel||''}','${d.num}','${fmt(d.costes.total)}')">📱 Enviar resumen por WhatsApp</button>
+      </div>`);
+  });
+}
+
+// ── PDF ────────────────────────────────────────────────────────────────────
+function makePDF(d, cb){
+  const doc = new jsPDF({unit:'mm',format:'a4'});
+  const ml=13, mr=13, pw=210, cw=pw-ml-mr;
+  let y=0;
+  const AZ='#1A3A5C',AZM='#2E6DA4',AZC='#D6E4F0',GR='#F5F5F5',W='#FFFFFF',VE='#E8F5E9',AM='#FFF8E1';
+  function sf(style,size,color){ doc.setFontSize(size);doc.setFont('helvetica',style);doc.setTextColor(color||'#222'); }
+  function bg(x,y2,w,h,fill,stroke){ if(fill){doc.setFillColor(fill);doc.rect(x,y2,w,h,'F');} if(stroke){doc.setDrawColor(stroke);doc.rect(x,y2,w,h,'S');} }
+  function tx(t,x,y2,align){ doc.text(String(t||''),x,y2,{align:align||'left'}); }
+  function cell(t,x,y2,w,h,fill,tc,sz,bold,align){
+    bg(x,y2,w,h,fill,'#CCCCCC');
+    sf(bold?'bold':'normal',sz||8.5,tc||'#222');
+    const xa=align==='center'?x+w/2:align==='right'?x+w-2:x+2;
+    tx(t,xa,y2+h/2+1.5,align||'left');
+  }
+  function hdrBar(label){ bg(ml,y,cw,6.5,AZM); sf('bold',9.5,W); tx(label,ml+2,y+4.8); y+=8.5; }
+  function labelRow(items){
+    let x=ml; items.forEach(([lbl,w])=>{ bg(x,y,w,6,AZC,'#CCCCCC'); sf('bold',8,AZ); tx(lbl,x+2,y+4.3); x+=w; }); y+=7;
+  }
+  function valueRow(items){
+    let x=ml; items.forEach(([val,w])=>{ bg(x,y,w,7.5,W,'#CCCCCC'); sf('normal',9,'#222'); tx(val||'',x+2,y+5.3); x+=w; }); y+=8.5;
+  }
+
+  // HEADER
+  bg(0,0,pw,30,AZ);
+  sf('bold',17,W); tx('FERRVA HERRAJES SL',ml,11);
+  sf('normal',8.5,'#90BBD8'); tx('Sistemas de Acceso y Seguridad · ferrva.com · WhatsApp: 604 024 243',ml,17.5);
+  sf('bold',14,W); tx('PARTE DE TRABAJO',pw-mr,11,'right');
+  sf('normal',9,'#90BBD8'); tx('Nº '+d.num+' · '+d.fecha,pw-mr,17.5,'right');
+  if(d.tecnico){ sf('normal',8.5,'#90BBD8'); tx('Técnico: '+d.tecnico,pw-mr,23,'right'); }
+  y=34;
+
+  // CLIENTE
+  hdrBar('DATOS DEL CLIENTE');
+  labelRow([['Nombre / Razón social',cw/2],['NIF / CIF',cw/4],['Teléfono',cw/4]]);
+  valueRow([[d.cliente.nombre,cw/2],[d.cliente.nif,cw/4],[d.cliente.tel,cw/4]]);
+  labelRow([['Dirección y municipio',cw/2],['Email',cw/2]]);
+  valueRow([[(d.cliente.dir||'')+(d.cliente.mun?' · '+d.cliente.mun:''),cw/2],[d.cliente.email,cw/2]]);
+  if(d.cliente.contrato==='si'){ sf('italic',8,'#2E7D32'); tx('✓ Contrato de mantenimiento: '+(d.cliente.ncontrato||''),ml,y); y+=5; }
+  y+=2;
+
+  // INTERVENCIÓN
+  hdrBar('DATOS DE LA INTERVENCIÓN');
+  const cols4=[cw/4,cw/4,cw/4,cw/4];
+  labelRow([['Fecha',cols4[0]],['Hora inicio',cols4[1]],['Hora fin',cols4[2]],['Tipo',cols4[3]]]);
+  valueRow([[d.fecha,cols4[0]],[d.intervencion.hi||'—',cols4[1]],[d.intervencion.hf||'—',cols4[2]],[d.intervencion.tipo,cols4[3]]]);
+  const despTxt = d.intervencion.desplazamiento==='santiago'
+    ? 'Santiago de Compostela — sin cargo de desplazamiento'
+    : d.intervencion.km+' km × 1,50 €/km = '+fmt(d.costes.desp)+' (trayecto de ida, Google Maps)';
+  cell('Desplazamiento: '+despTxt,ml,y,cw,7.5,d.intervencion.desplazamiento==='santiago'?VE:AM,'#333',8.5,false,'left');
+  y+=10;
+
+  // DISPOSITIVOS
+  if(d.devs.length>0){
+    hdrBar('DISPOSITIVOS INTERVENIDOS');
+    const dw=[10,28,32,42,cw-112];
+    ['Nº','Nº Serie/ID','Marca/Modelo','Ubicación','Descripción del trabajo'].forEach((h,i)=>{
+      let xd=ml; dw.slice(0,i).forEach(w=>xd+=w);
+      bg(xd,y,dw[i],6.5,AZ,'#0a2740'); sf('bold',7.5,W); tx(h,xd+1.5,y+4.5);
+    }); y+=7.5;
+    d.devs.forEach((dev,i)=>{
+      const fill=i%2===0?W:GR, rh=11;
+      let xd=ml;
+      [String(i+1),dev.serie||'',dev.modelo||'',dev.ubicacion||'',dev.desc||''].forEach((v,j)=>{
+        bg(xd,y,dw[j],rh,fill,'#CCCCCC'); sf('normal',7.5,'#222');
+        const lines=doc.splitTextToSize(v,dw[j]-3);
+        lines.forEach((l,li)=>tx(l,xd+1.5,y+4+(li*3.5)));
+        xd+=dw[j];
+      });
+      y+=rh+0.5;
+    });
+    y+=4;
+  }
+
+  // PAGE BREAK IF NEEDED
+  if(y>185){ doc.addPage(); y=14; }
+
+  // COSTES
+  hdrBar('COSTES');
+  if(d.hC>0){ cell('Horas de contrato: '+d.hC+' h — INCLUIDAS, sin cargo',ml,y,cw,7.5,VE,'#2E7D32',8.5,false); y+=9; }
+  if(d.hE>0){ cell('Horas adicionales: '+d.hE+' h × 50,00 €/h = '+fmt(d.costes.moE),ml,y,cw,7.5,AM,'#E65100',8.5,false); y+=9; }
+
+  if(d.mats.length>0){
+    sf('bold',8.5,AZ); tx('Materiales:',ml,y+4); y+=5.5;
+    const mw=[cw-60,20,20,20];
+    [['Descripción',mw[0]],['Cant.',mw[1]],['P.Unit.',mw[2]],['Total',mw[3]]].forEach(([h,w],i)=>{
+      let xm=ml; mw.slice(0,i).forEach(ww=>xm+=ww);
+      cell(h,xm,y,w,6.5,AZC,AZ,7.5,true,i>0?'right':'left');
+    }); y+=7.5;
+    d.mats.forEach((m,i)=>{
+      const fill=i%2===0?W:GR; let xm=ml;
+      [m.desc||'',String(m.qty||0),fmt(m.price||0),fmt((m.qty||0)*(m.price||0))].forEach((v,j)=>{
+        cell(v,xm,y,mw[j],8,fill,'#222',8,false,j>0?'right':'left'); xm+=mw[j];
+      }); y+=8.5;
+    });
+    y+=2;
+  }
+
+  if(d.extras.length>0){
+    sf('bold',8.5,'#E65100'); tx('Costes no contemplados:',ml,y+4); y+=6;
+    const ew=[cw-60,20,20,20];
+    d.extras.forEach((e,i)=>{
+      const fill=i%2===0?AM:W; let xe=ml;
+      [e.desc||'',String(e.qty||0),fmt(e.price||0),fmt((e.qty||0)*(e.price||0))].forEach((v,j)=>{
+        cell(v,xe,y,ew[j],8,fill,'#333',8,false,j>0?'right':'left'); xe+=ew[j];
+      }); y+=8.5;
+    });
+    y+=2;
+  }
+
+  // RESUMEN
+  if(y>220){ doc.addPage(); y=14; }
+  hdrBar('RESUMEN ECONÓMICO');
+  [
+    ['Mano de obra adicional',fmt(d.costes.moE),W,'#222'],
+    ['Materiales y repuestos',fmt(d.costes.matT),GR,'#222'],
+    ['Desplazamiento',fmt(d.costes.desp),W,'#222'],
+    ['Costes no contemplados',fmt(d.costes.extT),AM,'#E65100'],
+    ['BASE IMPONIBLE',fmt(d.costes.base),AZC,AZ],
+    ['IVA 21%',fmt(d.costes.iva),GR,'#222'],
+  ].forEach(([lbl,val,fill,tc])=>{
+    bg(ml,y,cw-28,8,fill,'#CCCCCC'); bg(ml+cw-28,y,28,8,fill,'#CCCCCC');
+    sf('normal',9,tc); tx(lbl,ml+2,y+5.5); sf('bold',9,tc); tx(val,ml+cw-2,y+5.5,'right');
+    y+=9;
+  });
+  bg(ml,y,cw,10,AZ); sf('bold',11,W); tx('TOTAL A FACTURAR (IVA incluido)',ml+2,y+7); tx(fmt(d.costes.total),ml+cw-2,y+7,'right');
+  y+=13;
+
+  // ESTADO + OBS
+  const eC={'operativo':VE,'limitado':AM,'pendiente':'#FFEBEE'}[d.estado]||W;
+  cell('Estado final del equipo: '+d.estado.toUpperCase()+(d.proxima?' · Próxima visita: '+d.proxima:''),ml,y,cw,8.5,eC,'#333',8.5);
+  y+=11;
+  if(d.obs){
+    sf('bold',8.5,AZ); tx('Observaciones:',ml,y); y+=5;
+    sf('normal',8.5,'#333');
+    doc.splitTextToSize(d.obs,cw).forEach(l=>{ tx(l,ml,y); y+=5; });
+    y+=2;
+  }
+
+  // FIRMAS
+  if(y>240){ doc.addPage(); y=14; }
+  y+=6; hdrBar('FIRMAS Y CONFORMIDAD');
+  sf('italic',8,'#555');
+  tx('La firma del cliente implica la conformidad con los trabajos descritos en este parte.',ml,y); y+=7;
+  const fw=(cw-8)/2;
+  bg(ml,y,fw,40,'#FAFAFA','#2E6DA4'); bg(ml+fw+8,y,fw,40,'#FAFAFA','#2E6DA4');
+  sf('bold',8.5,AZ);
+  tx('TÉCNICO · Ferrva Herrajes SL',ml+fw/2,y+5.5,'center');
+  tx('CLIENTE · '+d.cliente.nombre,ml+fw+8+fw/2,y+5.5,'center');
+  if(d.firmaT){ try{ doc.addImage(d.firmaT,'PNG',ml+2,y+8,fw-4,28); }catch(e){} }
+  if(d.firmaC){ try{ doc.addImage(d.firmaC,'PNG',ml+fw+10,y+8,fw-4,28); }catch(e){} }
+  y+=45;
+  sf('italic',7,'#999');
+  tx('Este albarán no tiene validez como factura · Ferrva Herrajes SL · ferrva.com · WA 604 024 243',pw/2,295,'center');
+
+  cb(doc.output('datauristring'));
+}
+
+// ── EMAIL / WHATSAPP ───────────────────────────────────────────────────────
+function sendEmail(email,num){
+  const sub=encodeURIComponent('Parte de trabajo '+num+' · Ferrva Herrajes SL');
+  const body=encodeURIComponent('Estimado/a cliente,\n\nAdjuntamos el parte de trabajo '+num+' correspondiente a la intervención realizada.\n\nPuede consultarnos por WhatsApp al 604 024 243.\n\nUn saludo,\nFERRVA HERRAJES SL · ferrva.com');
+  window.location.href='mailto:'+email+'?subject='+sub+'&body='+body;
+}
+function sendWA(tel,num,total){
+  const msg=encodeURIComponent('Hola, le enviamos el resumen del parte de trabajo *'+num+'* — Ferrva Herrajes SL.\n\nTotal: *'+total+'*\n\nRecibirá el PDF adjunto por email.\n\n_Ferrva Herrajes SL · ferrva.com · WA 604 024 243_');
+  window.open('https://wa.me/34604024243?text='+msg,'_blank');
+}
+
+// ── HISTORIAL ──────────────────────────────────────────────────────────────
+function renderH(){
+  const c=document.getElementById('historial-list');
+  if(!historial.length){
+    c.innerHTML='<div class="empty"><div class="empty-ico">📄</div><p>Sin albaranes guardados.</p><p style="font-size:13px;margin-top:6px">Crea un nuevo parte de trabajo</p></div>';
+    return;
+  }
+  c.innerHTML = historial.map(a=>`
+    <div class="albaran-item" onclick="openAlbaran(${a.id})">
+      <div class="albaran-meta">
+        <div>
+          <div class="albaran-cliente">${a.cliente.nombre||'Sin nombre'}</div>
+          <div class="albaran-ref">${a.num} · ${a.fecha}</div>
+        </div>
+        <div class="albaran-importe">${fmt(a.costes.total)}</div>
+      </div>
+      <div class="albaran-chips">
+        <span class="chip ${{operativo:'chip-verde',limitado:'chip-naranja',pendiente:'chip-naranja'}[a.estado]||'chip-gris'}">${a.estado}</span>
+        <span class="chip chip-gris">${a.devs.length} equipo${a.devs.length!==1?'s':''}</span>
+        <span class="chip chip-gris">${a.intervencion.tipo}</span>
+      </div>
+    </div>`).join('');
+}
+function openAlbaran(id){
+  const a=historial.find(x=>x.id===id); if(!a) return;
+  openModal(a.num, `
+    <p style="font-weight:700;font-size:15px;margin-bottom:2px">${a.cliente.nombre}</p>
+    <p style="color:var(--texto-s);font-size:13px;margin-bottom:16px">${a.fecha} · Técnico: ${a.tecnico||'—'}</p>
+    <div style="background:var(--gris);border-radius:8px;padding:12px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--gris-b)"><span>Base imponible</span><span>${fmt(a.costes.base)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--gris-b)"><span>IVA 21%</span><span>${fmt(a.costes.iva)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:6px 0;color:var(--azul-m)"><span>Total</span><span>${fmt(a.costes.total)}</span></div>
+    </div>
+    <button class="btn-primary" onclick="regenPDF(${id})">⬇️ Descargar PDF</button>
+    <button class="btn-secondary" onclick="sendEmail('${a.cliente.email}','${a.num}')">📧 Reenviar email</button>
+    <button class="btn-secondary" onclick="sendWA('','${a.num}','${fmt(a.costes.total)}')">📱 Enviar por WhatsApp</button>
+    <button class="btn-danger" style="width:100%;margin-top:14px;padding:11px;border-radius:8px" onclick="delAlbaran(${id})">🗑️ Eliminar albarán</button>`);
+}
+function regenPDF(id){
+  const a=historial.find(x=>x.id===id); if(!a) return;
+  makePDF(a, url=>{ const l=document.createElement('a'); l.href=url; l.download=a.num+'.pdf'; l.click(); toast('✅ PDF descargado'); });
+}
+function delAlbaran(id){
+  if(!confirm('¿Eliminar este albarán? No se puede deshacer.')) return;
+  historial=historial.filter(x=>x.id!==id);
+  saveH(); closeModal(); renderH(); toast('🗑️ Eliminado');
+}
+
+// ── NUEVO ALBARÁN ──────────────────────────────────────────────────────────
+function nuevoAlbaran(){
+  if(currentTab!=='historial' && !confirm('¿Nuevo albarán? Los datos no guardados se perderán.')) return;
+  ['cli-nombre','cli-nif','cli-email','cli-tel','cli-dir','cli-mun','cli-cp','cli-ncontrato',
+   'int-tec','int-hi','int-hf','int-km','es-proxima','obs'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('mo-hc').value=0;
+  document.getElementById('mo-he').value=0;
+  document.getElementById('int-num').value='PT-'+Date.now().toString().slice(-6);
+  document.getElementById('int-fecha').value=new Date().toISOString().split('T')[0];
+  S.contrato='no'; S.tipo='preventivo'; S.desplazamiento='santiago'; S.estado='operativo';
+  S.devs=[]; S.mats=[]; S.extras=[]; S.firmaT=null; S.firmaC=null;
+  setR('contrato','no'); setR('tipo','preventivo'); setR('desplazamiento','santiago'); setR('estado','operativo');
+  addDev(); addMat(); clearCv('tec'); clearCv('cli'); calc();
+  showTab('cliente');
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openModal(title, html){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// Initial renders
+renderDevs(); renderMats(); renderExtras();
+</script>
+</body>
+</html>
